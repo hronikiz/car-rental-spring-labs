@@ -1,0 +1,14 @@
+digraph ER {
+  rankdir=LR; fontname="Helvetica"; nodesep=0.6; ranksep=1.0;
+  node [shape=record, fontname="Helvetica", fontsize=11, style=filled, fillcolor="#F4F7FB", color="#44546A"];
+  edge [fontname="Helvetica", fontsize=10, color="#44546A"];
+
+  customer [label="{CustomerEntity\n(customers)|id : PK\lfullName\lemail : UNIQUE\ldriverLicenseNumber\ldriverLicenseValidUntil\l}"];
+  car [label="{CarEntity\n(cars)|id : PK\lplateNumber : UNIQUE\lmodel\lcategory : ECONOMY/COMFORT/SUV/PREMIUM\ldailyRate\lstatus : AVAILABLE/RENTED/MAINTENANCE\l}"];
+  rental [label="{CarRentalEntity\n(car_rentals)|id : PK\lcustomer_id : FK\lcar_id : FK\lstartDate, days, endDate\lbasePrice, discount, optionsPrice\ltotalPrice, deposit\lstatus : ACTIVE/COMPLETED\l}", fillcolor="#FFF4D6"];
+  option [label="{RentalOptionEntity\n(rental_options)|id : PK\lname : UNIQUE\lpricePerDay\l}"];
+
+  rental -> customer [label="@ManyToOne\n(владеющая сторона)", arrowhead=normal];
+  rental -> car      [label="@ManyToOne\n(владеющая сторона)", arrowhead=normal];
+  rental -> option   [label="@ManyToMany\nтаблица car_rental_options\n(владеет CarRentalEntity.options,\nу опции mappedBy)", dir=both, arrowtail=crow, arrowhead=crow];
+}

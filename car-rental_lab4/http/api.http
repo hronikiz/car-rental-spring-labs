@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:8080
+@csrfToken = PASTE_TOKEN_FROM_GET_CSRF
+@customerId = 1
+@carId = 1
+@rentalId = 1
+
+### GET without a session (expected 401)
+GET {{baseUrl}}/api/cars
+Accept: application/json
+
+### Get CSRF token before login
+GET {{baseUrl}}/api/csrf
+Accept: application/json
+
+### Login USER (copy token above into csrfToken first)
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+X-CSRF-TOKEN: {{csrfToken}}
+
+username=renter&password=renter123
+
+### Get a fresh CSRF token after login
+GET {{baseUrl}}/api/csrf
+Accept: application/json
+
+### USER can list cars
+GET {{baseUrl}}/api/cars
+Accept: application/json
+
+### USER can create a customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "fullName": "Ion Popescu",
+  "email": "ion.popescu@example.com",
+  "driverLicenseNumber": "MD-123456",
+  "driverLicenseValidUntil": "2040-12-31"
+}
+
+### USER can create a car
+POST {{baseUrl}}/api/cars
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "plateNumber": "ABC 101",
+  "model": "Dacia Logan",
+  "category": "ECONOMY",
+  "dailyRate": 25.00
+}
+
+### USER can create a rental
+POST {{baseUrl}}/api/rentals
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrfToken}}
+
+{
+  "customerId": {{customerId}},
+  "carId": {{carId}},
+  "startDate": "2030-01-10",
+  "days": 3,
+  "options": []
+}
+
+### USER cannot delete a rental (expected 403; use valid CSRF token)
+DELETE {{baseUrl}}/api/rentals/{{rentalId}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Logout USER (expected 204)
+POST {{baseUrl}}/logout
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Old session cannot access API after logout (expected 401)
+GET {{baseUrl}}/api/cars
+
+### Get CSRF token before ADMIN login
+GET {{baseUrl}}/api/csrf
+Accept: application/json
+
+### Login ADMIN (copy fresh token above into csrfToken first)
+POST {{baseUrl}}/login
+Content-Type: application/x-www-form-urlencoded
+X-CSRF-TOKEN: {{csrfToken}}
+
+username=admin&password=admin123
+
+### Get a fresh CSRF token after ADMIN login
+GET {{baseUrl}}/api/csrf
+Accept: application/json
+
+### ADMIN returns the car (expected 200)
+PUT {{baseUrl}}/api/rentals/{{rentalId}}/return
+X-CSRF-TOKEN: {{csrfToken}}
+
+### ADMIN can delete a completed rental (expected 204)
+DELETE {{baseUrl}}/api/rentals/{{rentalId}}
+X-CSRF-TOKEN: {{csrfToken}}
+
+### Logout ADMIN
+POST {{baseUrl}}/logout
+X-CSRF-TOKEN: {{csrfToken}}

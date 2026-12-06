@@ -1,0 +1,138 @@
+@baseUrl = http://localhost:8080
+@customerId = 1
+@carId = 1
+@rentalId = 1
+
+# После POST проверь id в ответе и при необходимости обнови переменные выше
+
+### Register a customer
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Ion Popescu",
+  "email": "ion.popescu@example.com",
+  "driverLicenseNumber": "MD-123456",
+  "driverLicenseValidUntil": "2040-12-31"
+}
+
+### Create a car
+POST {{baseUrl}}/api/cars
+Content-Type: application/json
+
+{
+  "plateNumber": "ABC 101",
+  "model": "Dacia Logan",
+  "category": "ECONOMY",
+  "dailyRate": 25.00
+}
+
+### List customers
+GET {{baseUrl}}/api/customers
+Accept: application/json
+
+### Get the created customer
+GET {{baseUrl}}/api/customers/{{customerId}}
+Accept: application/json
+
+### List cars
+GET {{baseUrl}}/api/cars
+Accept: application/json
+
+### Filter available economy cars
+GET {{baseUrl}}/api/cars?category=ECONOMY&status=AVAILABLE
+Accept: application/json
+
+### Get the created car
+GET {{baseUrl}}/api/cars/{{carId}}
+Accept: application/json
+
+### Create a rental (business rules, calculated price and deposit)
+POST {{baseUrl}}/api/rentals
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "carId": {{carId}},
+  "startDate": "2030-01-10",
+  "days": 3,
+  "options": []
+}
+
+### Business conflict: car is already rented (expected 409)
+POST {{baseUrl}}/api/rentals
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "carId": {{carId}},
+  "startDate": "2030-01-10",
+  "days": 3,
+  "options": []
+}
+
+### List all rentals
+GET {{baseUrl}}/api/rentals
+Accept: application/json
+
+### Filter active rentals by customer
+GET {{baseUrl}}/api/rentals?customerId={{customerId}}
+Accept: application/json
+
+### Get the created rental
+GET {{baseUrl}}/api/rentals/{{rentalId}}
+Accept: application/json
+
+### Return the car (rental becomes COMPLETED and car AVAILABLE)
+PUT {{baseUrl}}/api/rentals/{{rentalId}}/return
+Accept: application/json
+
+### Delete the completed rental
+DELETE {{baseUrl}}/api/rentals/{{rentalId}}
+
+### Missing rental (expected 404)
+GET {{baseUrl}}/api/rentals/999999
+Accept: application/json
+
+### Invalid customer fields (expected 400 with fieldErrors)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "",
+  "email": "not-an-email",
+  "driverLicenseNumber": "",
+  "driverLicenseValidUntil": "2020-01-01"
+}
+
+### Invalid car rate (expected 400 with fieldErrors)
+POST {{baseUrl}}/api/cars
+Content-Type: application/json
+
+{
+  "plateNumber": "BAD-001",
+  "model": "Invalid car",
+  "category": "ECONOMY",
+  "dailyRate": -10
+}
+
+### Invalid rental period (expected 400 with fieldErrors)
+POST {{baseUrl}}/api/rentals
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "carId": {{carId}},
+  "startDate": "2030-01-10",
+  "days": 61,
+  "options": []
+}
+
+### Malformed JSON (expected 400; service is not called)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{ "email": }
+
+
+
