@@ -28,13 +28,12 @@ Runner → OrderStore → JdbcTemplate/JPA EntityManager → JDBC driver → Pos
                                   ↘ JDBC ResultSet mapping / Hibernate ORM mapping
 ```
 
-## Вопросы
-- Объект в heap живёт в процессе JVM; строка PostgreSQL переживает остановку приложения.
-- JDBC требует написать SQL и вручную преобразовать `ResultSet`; JPA задаёт mapping Entity, Hibernate генерирует SQL.
-- JPA — спецификация, Hibernate — реализация ORM/provider.
-- `validate` сверяет mapping со схемой, но не исправляет её.
-- `EntityManager` управляет Persistence Context; транзакция определяет атомарность и фиксацию изменений.
-- Удаление контейнера не удаляет named volume; `down -v` удаляет volume.
+## Контрольные вопросы и ответы
+- **Что происходит с объектом в heap и строкой в PostgreSQL после остановки приложения?** Объект исчезает вместе с JVM, а строка остаётся в базе на диске.
+- **Чем JDBC отличается от JPA/Hibernate?** В JDBC разработчик пишет SQL и вручную отображает `ResultSet`; JPA описывает ORM-контракт через Entity, а Hibernate генерирует SQL как реализация JPA.
+- **Что такое `ddl-auto=validate`?** Hibernate сверяет маппинг Entity со схемой БД и завершает запуск ошибкой при несовпадении; сам схему он не меняет.
+- **Как связаны `EntityManager` и транзакция?** EntityManager управляет Persistence Context, а транзакция задаёт атомарную границу фиксации или отката изменений.
+- **Что сохраняет named volume?** Данные PostgreSQL переживают удаление контейнера; `docker compose down -v` дополнительно удаляет Compose volume.
 
 ## Результаты
 `mvn clean package` прошла на JDK 25 с target Java 21. Контейнер PostgreSQL 18 запущен на порту 5433 с volume `lab3_orders_pg18_data`. Через psql вручную созданы `orders`, строка 201 вставлена и прочитана. Профили `jdbc` и `jpa` успешно сохранили/прочитали order 202; Hibernate показал SELECT. После `docker compose down` без `-v` и повторного `up -d` строки 201 и 202 сохранились. Временная замена `@Table(name="orders")` на `orders_wrong` при `ddl-auto=validate` дала ожидаемую ошибку `missing table [orders_wrong]`; mapping восстановлен, чистая сборка после восстановления прошла.

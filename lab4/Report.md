@@ -26,13 +26,13 @@ java -jar target/lesson-04-persistence-context-1.0.0.jar --spring.profiles.activ
 
 После демонстрации проверить `SELECT total FROM orders WHERE id=201` в psql. Зафиксировать для каждого опыта: начальное состояние, вызов, конечное состояние, SQL. В batch-фрагменте показан flush/clear каждые два объекта; для повторного запуска очистить ранее добавленные demo id 210–214 либо изменить диапазон ID.
 
-## Вопросы
-- Persistence Context — контекст одного EntityManager, не глобальный кэш приложения.
-- `flush` синхронизирует изменения с БД внутри транзакции, commit фиксирует транзакцию; rollback отменяет её.
-- Dirty checking работает для managed Entity; detached-объект больше не отслеживается.
-- `merge` копирует состояние detached объекта в managed instance и возвращает именно managed instance.
-- `clear` отсоединяет все managed objects; `detach` — один.
-- Batch flush отправляет накопленные изменения, clear освобождает ссылки и снижает расход памяти.
+## Контрольные вопросы и ответы
+- **Что такое Persistence Context?** Контекст одного EntityManager, который отслеживает загруженные и созданные Entity; это не глобальный кэш приложения.
+- **Чем `flush` отличается от commit?** `flush` синхронизирует изменения с БД внутри незавершённой транзакции; commit фиксирует транзакцию, rollback откатывает её.
+- **Для каких объектов работает dirty checking?** Для managed Entity, привязанных к текущему Persistence Context; detached-объекты автоматически не отслеживаются.
+- **Что возвращает `merge`?** Новый или найденный managed instance со скопированным состоянием; исходный detached объект остаётся detached.
+- **Чем `clear` отличается от `detach`?** `clear` отсоединяет все managed objects данного EntityManager, `detach` — один указанный объект.
+- **Зачем в batch-обработке чередовать `flush` и `clear`?** `flush` отправляет накопленные изменения, а `clear` освобождает объекты из контекста и ограничивает расход памяти.
 
 ## Проверка
 `mvn clean package` и runtime эксперимент прошли на JDK 25 с target Java 21 и отдельной БД PostgreSQL 18 на порту 5434. Лог подтвердил один SELECT для двух find в одном context, новый SELECT после clear, UPDATE при dirty checking, отсутствие UPDATE после detach, managed result и detached source при merge, UPDATE при flush и откат после rollback, а также 5 batch INSERT. Контрольный SELECT после выполнения показал `total=213.00` (значение после merge; `999.00` после rollback не осталось) и 5 строк batch с ID 210–214. Docker volume и база этой лабораторной отделены от лабораторной 3.
