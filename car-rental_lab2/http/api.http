@@ -32,7 +32,7 @@ GET {{baseUrl}}/api/customers
 Accept: application/json
 
 ### Get the created customer
-GET {{baseUrl}}/api/customers/{{"id": 1}}
+GET {{baseUrl}}/api/customers/{{customerId}}
 Accept: application/json
 
 ### List cars
@@ -44,7 +44,7 @@ GET {{baseUrl}}/api/cars?category=ECONOMY&status=AVAILABLE
 Accept: application/json
 
 ### Get the created car
-GET {{baseUrl}}/api/cars/{{"id": 1}}
+GET {{baseUrl}}/api/cars/{{carId}}
 Accept: application/json
 
 ### Create a rental (business rules, calculated price and deposit)
