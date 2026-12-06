@@ -6,10 +6,15 @@
 
 | Папка | Этап | Отчёт |
 |---|---|---|
-| `car-rental_lab1` | JPA, сущности, связи, сервисы и бизнес-правила варианта 19 | [Отчёт](car-rental_lab1/Отчёт.md) |
-| `car-rental_lab2` | REST API: контроллеры, DTO, Mapper, HTTP-маршруты | [Отчёт](car-rental_lab2/Отчёт.md) |
-| `car-rental_lab3` | Jakarta Validation и единая обработка ошибок | [Отчёт](car-rental_lab3/Отчёт.md) |
-| `car-rental_lab4` | Spring Security: сессии, роли, CSRF | [Отчёт](car-rental_lab4/Отчёт.md) |
+| `lab1` | Maven, SOLID, ручное DI и Spring Context | [Отчёт](lab1/Report.md) |
+| `lab2` | Spring Boot, profiles, properties и auto-configuration | [Отчёт](lab2/Report.md) |
+| `lab3` | JDBC, PostgreSQL, JPA и Hibernate | [Отчёт](lab3/Report.md) |
+| `lab4` | Transactions и Persistence Context | [Отчёт](lab4/Report.md) |
+| `lab5` | JPA relationships и associations | [Отчёт](lab5/Report.md) |
+| `car-rental_lab6` | Исходная JPA-модель, сущности и вариант 19 | [Отчёт](car-rental_lab6/Report.md) |
+| `car-rental_lab7` | REST API: контроллеры, DTO, Mapper, HTTP-маршруты | [Отчёт](car-rental_lab7/Report.md) |
+| `car-rental_lab8` | Jakarta Validation и единая обработка ошибок | [Отчёт](car-rental_lab8/Report.md) |
+| `car-rental_lab9` | Spring Security: сессии, роли, CSRF | [Отчёт](car-rental_lab9/Report.md) |
 
 ## Предметная область и правила варианта 19
 
@@ -62,7 +67,7 @@ mvn clean test
 
 ## Security-версия
 
-В `car-rental_lab4` используются демонстрационные пользователи:
+В `car-rental_lab9` используются демонстрационные пользователи:
 
 | Логин | Пароль | Роль |
 |---|---|---|

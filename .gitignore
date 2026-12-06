@@ -10,3 +10,5 @@ Thumbs.db
 !*.env.example
 **/http-client.private.env.json
 **/application-local.properties
+
+personal/
